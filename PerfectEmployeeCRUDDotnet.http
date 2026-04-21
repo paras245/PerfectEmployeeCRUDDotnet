@@ -1,0 +1,6 @@
+@PerfectEmployeeCRUDDotnet_HostAddress = http://localhost:5261
+
+GET {{PerfectEmployeeCRUDDotnet_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
