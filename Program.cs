@@ -95,6 +95,32 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnChallenge = context =>
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = 401;
+            context.Response.ContentType = "application/json";
+
+            string message = "Unauthorized";
+            if (context.AuthenticateFailure is SecurityTokenExpiredException)
+            {
+                message = "current token time limit is ended regenerate it";
+            }
+            else if (context.AuthenticateFailure != null)
+            {
+                message = "Invalid token";
+            }
+
+            var payload = new PerfectEmployeeCRUDDotnet.Models.ApiResponse<object>(
+                PerfectEmployeeCRUDDotnet.Models.Enums.AppStatusCode.Unauthorized, 
+                message);
+            
+            return context.Response.WriteAsJsonAsync(payload);
+        }
+    };
 });
 
 // Explicitly add Authorization services (this was previously missing)

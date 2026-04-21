@@ -30,11 +30,24 @@ namespace PerfectEmployeeCRUDDotnet.Controllers
 
             try
             {
+                string role = string.Empty;
+
                 // Credentials updated as per user request
-                if (request.Username == "Paras" && request.Password == "admin123")
+                if (request.Username == "Admin" && request.Password == "admin123")
                 {
-                    var token = GenerateJwtToken(request.Username);
-                    var response = ApiResponse<string>.Success(token, "Login successful");
+                    role = "Admin";
+                }
+                else if (request.Username == "User" && request.Password == "user123")
+                {
+                    role = "User";
+                }
+
+                if (!string.IsNullOrEmpty(role))
+                {
+                    var token = GenerateJwtToken(request.Username, role);
+                    var response = ApiResponse<object>.Success(
+                        new { Token = token, Role = role }, 
+                        $"Login successful. Your current role is {role}");
                     
                     _logger.LogInformation("Login process completed successfully for user: {Username}", request.Username);
                     return Ok(response);
@@ -54,7 +67,7 @@ namespace PerfectEmployeeCRUDDotnet.Controllers
 
         #region Private Helper Methods
 
-        private string GenerateJwtToken(string username)
+        private string GenerateJwtToken(string username, string role)
         {
             _logger.LogInformation("Generating JWT token for user: {Username}", username);
 
@@ -67,9 +80,9 @@ namespace PerfectEmployeeCRUDDotnet.Controllers
                 Subject = new ClaimsIdentity(new[]
                 {
                     new Claim(ClaimTypes.Name, username),
-                    new Claim(ClaimTypes.Role, "Admin")
+                    new Claim(ClaimTypes.Role, role)
                 }),
-                Expires = DateTime.UtcNow.AddHours(2),
+                Expires = DateTime.UtcNow.AddMinutes(60),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature),
                 Issuer = jwtSettings["Issuer"],
                 Audience = jwtSettings["Audience"]
